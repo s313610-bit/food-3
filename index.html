@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>頂級炭火燒肉 - 鍵盤控火大師版</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --grill-border: #4d4d4d;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: #fff;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            user-select: none;
+        }
+        h1 {
+            color: #ff4757;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(255, 71, 87, 0.6);
+        }
+        
+        /* 遊戲大版面佈局 */
+        .main-layout {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 25px;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        /* 左側控制與對照面板 */
+        .side-panel {
+            background: rgba(0,0,0,0.4);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            width: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* 程度圖示樣式 */
+        .legend-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #ff4757;
+            margin-bottom: 10px;
+        }
+        .legend-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #ccc;
+            margin-bottom: 12px;
+        }
+        .mini-meat {
+            width: 55px;
+            height: 38px;
+            border-radius: 60% 40% 55% 45% / 50% 45% 55% 50%;
+            margin-bottom: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+        .raw {
+            background: radial-gradient(ellipse at 30% 30%, rgba(255,255,255,0.55) 0%, transparent 40%), radial-gradient(ellipse at 70% 60%, rgba(255,255,255,0.35) 0%, transparent 30%), linear-gradient(135deg, #ff4d4d, #d63031);
+            border: 1px solid #ff7675;
+        }
+        .perfect {
+            background: linear-gradient(45deg, transparent 46%, #2b1d16 46%, #2b1d16 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, #2b1d16 46%, #2b1d16 54%, transparent 54%), radial-gradient(circle, #855530 0%, #52331c 80%);
+            background-size: 18px 18px, 18px 18px, 100% 100%;
+            border: 2px solid #e67e22;
+            box-shadow: 0 0 18px #ff9f43, 3px 6px 12px rgba(0,0,0,0.6);
+        }
+        .burnt {
+            background: radial-gradient(circle, #2d3436 0%, #171d22 80%);
+            border: 1px solid #000;
+        }
+
+        /* 炭火調節與鍵盤提示樣式 */
+        .fire-ctrl-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #ffa502;
+        }
+        .fire-status-box {
+            background: #222;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 8px 0;
+            border: 1px solid #444;
+            transition: all 0.3s;
+        }
+        .fire-status-box.low { color: #2ecc71; border-color: #27ae60; box-shadow: 0 0 8px rgba(46,204,113,0.3); }
+        .fire-status-box.mid { color: #e67e22; border-color: #d35400; box-shadow: 0 0 8px rgba(230,126,34,0.3); }
+        .fire-status-box.high { color: #e74c3c; border-color: #c0392b; box-shadow: 0 0 15px rgba(231,76,60,0.5); }
+        
+        .keyboard-hint {
+            font-size: 0.75rem;
+            color: #888;
+            line-height: 1.4;
+        }
+
+        /* 狀態控制板 */
+        .status-board {
+            display: flex;
+            justify-content: space-around;
+            font-size: 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px;
+            border-radius: 10px;
+            width: 100%;
+            margin-bottom: 15px;
+            border: 1px solid #333;
+            box-sizing: border-box;
+        }
+        .status-item span { font-weight: bold; color: #ffa502; }
+        
+        /* 烤爐主體 */
+        .grill-container {
+            width: 650px;
+            height: 400px;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 69, 0, 0.85) 0%, rgba(255, 0, 0, 0.5) 40%, #111 80%), repeating-linear-gradient(45deg, #111, #111 10px, #222 10px, #222 20px);
+            border: 15px solid var(--grill-border);
+            border-radius: 25px;
+            position: relative;
+            box-shadow: inset 0 0 30px #000, 0 15px 30px rgba(0,0,0,0.7);
+            overflow: hidden;
+            transition: background 0.4s ease;
+        }
+        .grill-net {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: linear-gradient(rgba(255,255,255,0.18) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,0.18) 2px, transparent 2px);
+            background-size: 25px 25px;
+            z-index: 1;
+        }
+        .meat-area { position: absolute; width: 100%; height: 100%; z-index: 2; }
+
+        /* 擬真肉片技術 */
+        .meat {
+            width: 105px;
+            height: 72px;
+            border-radius: 60% 40% 55% 45% / 50% 45% 55% 50%;
+            position: absolute;
+            cursor: pointer;
+            transition: background 0.3s ease, border 0.3s ease, transform 0.2s, opacity 0.3s;
+            box-shadow: 3px 6px 12px rgba(0,0,0,0.5);
+        }
+
+        /* 介面蓋板 */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15,15,15,0.95); z-index: 100;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .overlay-content {
+            background: #222; padding: 35px; border-radius: 20px;
+            border: 2px solid #ff4757; max-width: 450px;
+            box-shadow: 0 15px 40px rgba(255, 69, 0, 0.3);
+        }
+        .btn {
+            background: linear-gradient(to bottom, #ff4757, #e84118); color: white;
+            border: none; padding: 12px 35px; font-size: 1.2rem; font-weight: bold;
+            border-radius: 25px; cursor: pointer; margin-top: 20px;
+            box-shadow: 0 4px 0 #c23616;
+        }
+        .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c23616; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="start-overlay">
+        <div class="overlay-content">
+            <h2>🔥 炭火燒肉職人：鍵盤控火師</h2>
+            <p style="text-align: left; line-height: 1.6; color: #ccc;">
+                歡迎來到控火挑戰！
+                <br><br>
+                🎮 <b>全新控火指南：</b><br>
+                在遊戲中，隨時按下鍵盤的 <b>【↑ 方向鍵上】</b> 可以調大火，按下 <b>【↓ 方向鍵下】</b> 可以調小火。
+                <br><br>
+                觀察左側的肉片熟度對照表，在最完美的時機點擊肉片起鍋吧！
+            </p>
+            <button class="btn" onclick="startGame()">正式開烤</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="game-overlay" style="display: none;">
+        <div class="overlay-content">
+            <h2 id="overlay-title">🎉 恭喜過關！</h2>
+            <p id="overlay-desc"></p>
+            <button class="btn" id="overlay-btn" onclick="handleOverlayClick()">下一關</button>
+        </div>
+    </div>
+
+    <h1>🔥 頂級炭火燒肉 - 鍵盤控火大師 🔥</h1>
+    
+    <div class="main-layout">
+        
+        <div class="side-panel">
+            <div>
+                <div class="legend-title">🥩 熟度對照表</div>
+                <div class="legend-item">
+                    <div class="mini-meat raw"></div>
+                    <span>太生 (不計分)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="mini-meat perfect"></div>
+                    <span style="color:#f1c40f; font-weight:bold;">剛好 (點擊得分!)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="mini-meat burnt"></div>
+                    <span>烤焦 (報廢無分)</span>
+                </div>
+            </div>
+            
+            <hr style="border:0; border-top:1px solid #444; margin:5px 0;">
+
+            <div>
+                <div class="fire-ctrl-title">🪵 當前炭火強度</div>
+                <div class="fire-status-box mid" id="fire-status-display">🔥 中火 (常規)</div>
+                <div class="keyboard-hint">
+                    按鍵盤 <b>▲ 鍵</b> 加大火力<br>
+                    按鍵盤 <b>▼ 鍵</b> 減小火力
+                </div>
+            </div>
+        </div>
+
+        <div style="flex: 1;">
+            <div class="status-board">
+                <div class="status-item">關卡: <span id="level">1</span>/5</div>
+                <div class="status-item">總得分: <span id="score">0</span></div>
+                <div class="status-item">目標: 烤好 <span id="target">3</span> 片</div>
+                <div class="status-item">已完成: <span id="cooked-count">0</span> 片</div>
+            </div>
+
+            <div class="grill-container" id="grill-body">
+                <div class="grill-net"></div>
+                <div class="meat-area" id="meat-area"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let score = 0;
+        let successfulCookedInLevel = 0;
+        let activeMeatsCount = 0;
+        
+        // 炭火狀態陣列，方便用上下鍵切換索引
+        const FIRE_MODES = ['low', 'mid', 'high'];
+        let fireIndex = 1; // 預設 1 = 'mid' (中火)
+        
+        const levelSettings = {
+            1: { target: 3, baseSpeed: 1.0 },
+            2: { target: 5, baseSpeed: 1.25 },
+            3: { target: 6, baseSpeed: 1.5 },
+            4: { target: 8, baseSpeed: 1.8 },
+            5: { target: 10, baseSpeed: 2.1 }
+        };
+
+        const fireMultipliers = { low: 0.5, mid: 1.0, high: 2.0 };
+        const MEAT_STATES = { RAW: 0, PERFECT: 1, BURNT: 2 };
+
+        const meatArea = document.getElementById('meat-area');
+        const gameOverlay = document.getElementById('game-overlay');
+        const fireDisplay = document.getElementById('fire-status-display');
+        const grillBody = document.getElementById('grill-body');
+
+        // ====== 🌟 新增：鍵盤上下方向鍵監聽器 ======
+        window.addEventListener('keydown', function(e) {
+            // 防止按下方向鍵時，網頁瀏覽器跟著上下滾動
+            if(e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                e.preventDefault();
+            }
+
+            if (e.key === 'ArrowUp') {
+                if (fireIndex < FIRE_MODES.length - 1) {
+                    fireIndex++;
+                    updateFireSystem();
+                }
+            }
+            if (e.key === 'ArrowDown') {
+                if (fireIndex > 0) {
+                    fireIndex--;
+                    updateFireSystem();
+                }
+            }
+        });
+
+        // 更新炭火介面與特效
+        function updateFireSystem() {
+            const currentMode = FIRE_MODES[fireIndex];
+            
+            // 1. 更新左側文字顯示與外框類別
+            fireDisplay.className = `fire-status-box ${currentMode}`;
+            if (currentMode === 'low') fireDisplay.innerText = "🍃 文火 (慢)";
+            if (currentMode === 'mid') fireDisplay.innerText = "🔥 中火 (常規)";
+            if (currentMode === 'high') fireDisplay.innerText = "⚡ 猛火 (快)";
+
+            // 2. 更新烤爐背景火光顏色
+            if (currentMode === 'low') grillBody.style.background = "radial-gradient(circle at 50% 50%, rgba(200, 50, 0, 0.7) 0%, #111 80%)";
+            if (currentMode === 'mid') grillBody.style.background = "radial-gradient(circle at 50% 50%, rgba(255, 69, 0, 0.85) 0%, rgba(255, 0, 0, 0.5) 40%, #111 80%)";
+            if (currentMode === 'high') grillBody.style.background = "radial-gradient(circle at 50% 50%, rgba(255, 140, 0, 0.95) 0%, rgba(255, 30, 0, 0.7) 50%, #111 80%)";
+        }
+
+        function startGame() {
+            document.getElementById('start-overlay').style.display = 'none';
+            startLevel();
+        }
+
+        function startLevel() {
+            successfulCookedInLevel = 0;
+            activeMeatsCount = 0;
+            meatArea.innerHTML = '';
+            updateUI();
+            maintainMeatPopulation();
+        }
+
+        function updateUI() {
+            document.getElementById('level').innerText = currentLevel;
+            document.getElementById('target').innerText = levelSettings[currentLevel].target;
+            document.getElementById('cooked-count').innerText = successfulCookedInLevel;
+        }
+
+        function maintainMeatPopulation() {
+            const maxMeatsOnGrill = Math.min(3 + currentLevel, 6);
+            const needed = maxMeatsOnGrill - activeMeatsCount;
+            
+            if (successfulCookedInLevel < levelSettings[currentLevel].target && activeMeatsCount < maxMeatsOnGrill) {
+                for(let i=0; i < needed; i++) {
+                    setTimeout(() => {
+                        if (successfulCookedInLevel < levelSettings[currentLevel].target) createMeat();
+                    }, Math.random() * 1000);
+                }
+            }
+        }
+
+        function createMeat() {
+            activeMeatsCount++;
+            const meat = document.createElement('div');
+            meat.className = 'meat raw';
+            
+            const randomRotation = Math.floor(Math.random() * 360);
+            meat.style.transform = `rotate(${randomRotation}deg)`;
+
+            const posX = Math.random() * (meatArea.clientWidth - 115) + 5;
+            const posY = Math.random() * (meatArea.clientHeight - 85) + 5;
+            meat.style.left = `${posX}px`;
+            meat.style.top = `${posY}px`;
+
+            let state = MEAT_STATES.RAW;
+            let currentProgress = 0; 
+
+            let timer = setInterval(() => {
+                // 讀取當前透過鍵盤決定的火侯模式：FIRE_MODES[fireIndex]
+                const currentFireMode = FIRE_MODES[fireIndex];
+                const increment = (1.5 * levelSettings[currentLevel].baseSpeed) * fireMultipliers[currentFireMode];
+                currentProgress += increment;
+
+                if (state === MEAT_STATES.RAW && currentProgress >= 35) {
+                    state = MEAT_STATES.PERFECT;
+                    meat.className = 'meat perfect';
+                    meat.style.transform = `rotate(${randomRotation}deg) scale(1.04)`;
+                } else if (state === MEAT_STATES.PERFECT && currentProgress >= 70) {
+                    state = MEAT_STATES.BURNT;
+                    meat.className = 'meat burnt';
+                    meat.style.transform = `rotate(${randomRotation}deg) scale(0.9)`;
+                    clearInterval(timer);
+                }
+            }, 50);
+
+            meat.onclick = () => {
+                clearInterval(timer);
+                meat.onclick = null; 
+
+                meat.style.transform = `rotate(${randomRotation}deg) scale(1.3)`;
+                meat.style.opacity = '0';
+
+                if (state === MEAT_STATES.RAW) {
+                    alert('太生了！還不能吃。');
+                    removeMeat(meat);
+                    maintainMeatPopulation();
+                } else if (state === MEAT_STATES.PERFECT) {
+                    score += 150 * currentLevel;
+                    successfulCookedInLevel++;
+                    document.getElementById('score').innerText = score;
+                    updateUI();
+                    
+                    setTimeout(() => {
+                        removeMeat(meat);
+                        checkLevelProgress();
+                    }, 250);
+                } else if (state === MEAT_STATES.BURNT) {
+                    alert('烤焦報廢！');
+                    setTimeout(() => {
+                        removeMeat(meat);
+                        maintainMeatPopulation();
+                    }, 250);
+                }
+            };
+
+            meatArea.appendChild(meat);
+        }
+
+        function removeMeat(element) {
+            if (element.parentNode) {
+                element.parentNode.removeChild(element);
+                activeMeatsCount--;
+            }
+        }
+
+        function checkLevelProgress() {
+            if (successfulCookedInLevel >= levelSettings[currentLevel].target) {
+                meatArea.innerHTML = '';
+                activeMeatsCount = 0;
+
+                if (currentLevel < 5) {
+                    currentLevel++;
+                    showOverlay(`🎉 順利過關！`, `成功烤完本關目標。準備進入第 ${currentLevel} 關！`, "下一關");
+                } else {
+                    currentLevel++; 
+                    showOverlay(`🏆 傳奇控火大師！`, `神乎其技！你通過了最高難度的修練！\n最終總積分：${score} 分`, "重頭開始");
+                }
+            } else {
+                maintainMeatPopulation();
+            }
+        }
+
+        function showOverlay(title, desc, btnText) {
+            document.getElementById('overlay-title').innerText = title;
+            document.getElementById('overlay-desc').innerText = desc;
+            document.getElementById('overlay-btn').innerText = btnText;
+            gameOverlay.style.display = 'flex';
+        }
+
+        function handleOverlayClick() {
+            gameOverlay.style.display = 'none';
+            if (currentLevel > 5) {
+                currentLevel = 1; score = 0;
+                document.getElementById('score').innerText = score;
+            }
+            startLevel();
+        }
+    </script>
+</body>
+</html>
